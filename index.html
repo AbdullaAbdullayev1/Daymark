@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2ec">
+  <title>Daymark — Daily Planner</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="agent.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#top" aria-label="Daymark home"><span class="brand-word"><span class="brand-first">day</span><span class="brand-second">mark</span></span></a>
+      <div class="workspace-label">YOUR WORKSPACE</div>
+      <nav class="nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#daily" data-view="daily"><span>☷</span> Daily activities</a>
+        <a class="nav-link" href="#daily-targets" data-view="targets" data-scope="daily"><span>◷</span> Daily targets</a>
+        <button class="nav-link longterm-toggle" id="longterm-toggle" aria-expanded="false" aria-controls="longterm-subnav"><span>◷</span> Long-term plans <b>⌄</b></button>
+        <div class="longterm-subnav" id="longterm-subnav" hidden>
+          <a class="nav-link" href="#weekly" data-view="targets" data-scope="weekly">Weekly</a>
+          <a class="nav-link" href="#monthly" data-view="targets" data-scope="monthly">Monthly</a>
+          <a class="nav-link" href="#yearly" data-view="targets" data-scope="yearly">Yearly</a>
+        </div>
+        <a class="nav-link" href="#dreams" data-view="dreams"><span>✧</span> Future goals</a>
+        <a class="nav-link" href="#accountability" data-view="accountability"><span>✳</span> Accountability</a>
+        <a class="nav-link" href="#statistics" data-view="statistics"><span>▥</span> Statistics</a>
+      </nav>
+      <section class="period-navigator" aria-label="Browse targets by date">
+        <div class="workspace-label">BROWSE YOUR TARGETS</div>
+        <label>Year<input id="browse-year" type="number" min="2000" max="2100"></label>
+        <label>Month<select id="browse-month"></select></label>
+        <button id="browse-month-btn" class="period-button">View this month</button>
+        <button id="browse-year-btn" class="period-button secondary">View this year</button>
+      </section>
+      <div class="sidebar-bottom">
+        <div class="local-note"><span class="live-dot"></span><span>Private &amp; local<br><small>Your data stays on this device</small></span></div>
+        <button class="nav-link" id="export-btn"><span>⇧</span> Export backup</button>
+        <label class="nav-link import-label" for="import-file"><span>⇩</span> Import backup</label>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
+      </div>
+    </aside>
+    <main id="top" class="main-content">
+      <header class="topbar"><div class="breadcrumb">MY PLANNER <span>/</span> <span id="page-breadcrumb">DAILY ACTIVITIES</span></div><div class="top-actions"><span class="today-pill" id="today-label"></span><span class="avatar">A</span></div></header>
+      <section class="app-page" id="page-daily">
+        <section class="welcome" id="overview"><div><div class="eyebrow">YOUR SPACE TO MAKE IT HAPPEN</div><h1>Make today count<span class="period">.</span></h1><p class="welcome-sub">A little progress, every day. Keep your plans and bigger goals in view.</p></div><div class="date-card"><span class="date-icon">☼</span><div><strong id="date-heading"></strong><small id="date-subheading"></small></div></div></section>
+        <section class="deadline-alerts" id="deadline-alerts" hidden aria-live="polite"></section>
+        <a class="quick-stats-link" href="#statistics" data-open-statistics>
+          <div class="quick-stats-heading"><span class="eyebrow">A QUICK LOOK</span><span>Detailed statistics <b>→</b></span></div>
+          <div class="quick-stats" id="quick-stats" aria-label="Quick target statistics"></div>
+        </a>
+        <div class="daily-layout">
+          <section class="panel calendar-panel" id="calendar">
+            <div class="panel-header"><div><div class="eyebrow">YOUR DEADLINES AT A GLANCE</div><h2>Calendar</h2></div><div class="calendar-controls"><button id="calendar-prev" aria-label="Previous month">‹</button><strong id="calendar-month-label"></strong><button id="calendar-next" aria-label="Next month">›</button></div></div>
+            <div class="calendar-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+            <div id="calendar-grid" class="calendar-grid"></div>
+            <div class="calendar-legend"><span class="legend-check">✓</span> Deadline — click a date to see details <button id="enable-notifications" class="text-button">Enable browser reminders</button></div>
+          </section>
+          <section class="panel daily-focus" id="activities">
+            <div class="panel-header"><div><div class="eyebrow">START WITH TODAY</div><h2>Daily activities</h2></div><span class="count-badge" id="activity-count">0</span></div>
+            <form id="activity-form" class="inline-form activity-entry"><label class="sr-only" for="activity-title">New activity</label><input id="activity-title" maxlength="180" placeholder="What would you like to get done?" required><label class="date-entry-label">Deadline<input id="activity-due" type="date" required></label><button class="primary-button">Add activity</button></form>
+            <div id="activities-list" class="activity-list"></div>
+          </section>
+        </div>
+      </section>
+      <section class="app-page" id="page-targets" hidden>
+        <section class="page-heading"><div class="eyebrow">PLAN WITH A LONGER HORIZON</div><h1 id="targets-page-title">Weekly targets</h1><p>Give this horizon its own focus. Every target has a deadline and a place in your calendar.</p></section>
+        <section class="panel targets-panel" id="targets">
+          <div class="panel-header"><div><div class="eyebrow" id="target-scope-label">WEEKLY PLAN</div><h2>Your targets</h2></div><button class="text-button" id="show-target-form">＋ New target</button></div>
+          <div id="target-form-wrap" class="target-form-wrap" hidden><form id="target-form" class="target-form"><label>Target title<input id="target-title" maxlength="180" placeholder="What do you want to make happen?" required></label><div class="form-row"><label>Horizon<select id="target-scope"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label><label>Deadline<input id="target-due" type="date" required></label></div><label>What future goal does this support?<select id="target-dream"><option value="">No linked dream</option></select></label><div class="form-actions"><button type="button" class="quiet-button" id="cancel-target">Cancel</button><button class="primary-button">Add target</button></div></form></div>
+          <div class="status-filter"><label for="target-status-filter">Show</label><select id="target-status-filter"><option value="all">All statuses</option><option value="open">In progress</option><option value="achieved">Achieved</option><option value="missed">Missed</option></select><span id="period-filter-label"></span></div>
+          <div id="targets-list" class="targets-list"></div>
+        </section>
+      </section>
+      <section class="app-page" id="page-dreams" hidden>
+        <section class="page-heading"><div class="eyebrow">YOUR REASON FOR SHOWING UP</div><h1>Who do you want to become?</h1><p>Write down the future you’re working toward. The agent can remind you of it when a target gets hard.</p></section>
+        <section class="panel dreams-panel" id="dreams">
+            <div class="panel-header"><div><div class="eyebrow">YOUR REASON FOR SHOWING UP</div><h2>Who do you want to become?</h2></div></div>
+            <p class="dreams-intro">Write down the future you’re working toward. I’ll remind you of it when a target gets hard.</p>
+            <form id="dream-form" class="dream-form"><label class="sr-only" for="dream-title">Your dream or future goal</label><input id="dream-title" maxlength="160" placeholder="e.g. Become a confident designer" required><label class="sr-only" for="dream-detail">Why it matters</label><textarea id="dream-detail" maxlength="400" placeholder="Why does this matter to you?"></textarea><button class="primary-button">Save my dream</button></form>
+            <div id="dreams-list" class="dreams-list"></div>
+        </section>
+      </section>
+      <section class="app-page" id="page-accountability" hidden>
+        <section class="page-heading"><div class="eyebrow">SUPPORT FOR THE FOLLOW-THROUGH</div><h1>Accountability</h1><p>Open the planner chat from the button in the lower-right corner to check deadlines, make a daily plan, or talk through a setback.</p></section>
+        <div class="accountability-layout">
+          <section class="history-card"><div class="panel-header"><div><div class="eyebrow">A RECORD OF YOUR JOURNEY</div><h2>Recent activity</h2></div></div><div id="history-list" class="history-list"></div></section>
+        </div>
+      </section>
+      <section class="app-page" id="page-statistics" hidden>
+        <section class="page-heading"><div class="eyebrow">THE BIG PICTURE</div><h1>Your progress</h1><p>Review what you’ve completed, what’s open, and the lessons you’ve recorded.</p></section>
+        <section class="metric-grid" id="metric-grid" aria-label="Target summary"></section>
+        <section class="panel statistics-panel" id="statistics"><div class="panel-header"><div><div class="eyebrow">ALL HORIZONS</div><h2>Progress snapshot</h2></div><span class="eyebrow">ALL TIME</span></div><div id="stats-breakdown" class="stats-breakdown"></div><div class="reason-summary"><h3>Lessons along the way</h3><div id="reason-list"></div></div></section>
+      </section>
+      <footer>DAYMARK <span>·</span> A LITTLE PROGRESS, EVERY DAY.</footer>
+    </main>
+  </div>
+  <div class="assistant-dock">
+    <section class="agent-card assistant-card" id="assistant-panel" hidden>
+      <div class="agent-heading"><div class="agent-avatar">✳</div><div class="assistant-title"><div class="eyebrow">YOUR PLANNER ASSISTANT</div><h2>Let’s make a next step</h2></div><button id="assistant-close" class="assistant-close" aria-label="Close planner assistant">×</button></div>
+      <div class="agent-suggestions"><button data-agent="Help me plan my day">Plan my day <span>→</span></button><button data-agent="What deadlines are coming up?">Deadlines <span>→</span></button><button data-agent="I need motivation">Motivate me <span>→</span></button></div>
+      <div id="agent-messages" class="agent-messages" aria-live="polite"></div>
+      <form id="agent-form" class="agent-form"><label class="sr-only" for="agent-input">Message your planner assistant</label><input id="agent-input" maxlength="500" placeholder="Ask about your plans…"><button aria-label="Send message">↑</button></form>
+      <div id="reason-prompt" class="reason-prompt" hidden></div>
+      <div class="agent-footnote"><span>✦</span> I use your goals and deadlines to help you move forward.</div>
+    </section>
+    <button id="assistant-toggle" class="assistant-toggle" aria-label="Open planner assistant" aria-expanded="false"><span>✳</span><span class="assistant-toggle-label">Planner chat</span></button>
+  </div>
+  <div id="deadline-modal" class="modal-backdrop" hidden role="presentation"><section class="deadline-modal" role="dialog" aria-modal="true" aria-labelledby="deadline-modal-title"><div class="panel-header"><div><div class="eyebrow">DAYMARK CALENDAR</div><h2 id="deadline-modal-title"></h2></div><button id="close-deadline-modal" class="modal-close" aria-label="Close details">×</button></div><div id="deadline-modal-content"></div></section></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
